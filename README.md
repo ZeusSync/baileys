@@ -1847,3 +1847,26 @@ VoIP is experimental and requires the runtime media/relay configuration. The nat
 ```bash
 npm install @roamhq/wrtc@^0.10.0
 ```
+
+## Interactive Message Builders
+
+The package also exports the NIXCODE message builders from the main entry point. The original watermark and author attribution are retained.
+
+```javascript
+const { Button, ButtonV2, Carousel, AIRich, Toolkit } = require('@zeusync/baileys')
+
+const buttons = new Button(conn)
+  .setTitle('Menu')
+  .setBody('Choose an option')
+  .addReply('Continue', 'continue')
+
+await buttons.send(jid)
+
+const rich = new AIRich(conn)
+  .setTitle('Assistant')
+  .addText('Read [the documentation](https://example.com)')
+
+await rich.send(jid)
+```
+
+`Button` and `ButtonV2` build button messages; `Carousel` builds interactive cards; `AIRich` builds rich responses including text, code, tables, media, products, posts, widgets, sources, and follow-up suggestions. `Toolkit` exposes media, MP4, promise, and inline-entity helpers. Video preview extraction requires the `ffmpeg` executable on `PATH`. Image resizing uses the optional `sharp` or `jimp` peer dependency. WhatsApp server and client-version support for interactive payloads can vary.
