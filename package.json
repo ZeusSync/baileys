@@ -1,0 +1,105 @@
+{
+  "name": "@zeusync/baileys",
+  "version": "0.0.6",
+  "description": "WhatsApp Web API for Node.js with CommonJS support, WAProto access, and zeusinvertos wrapper features.",
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "whatsapp-web",
+    "bot",
+    "native-flow",
+    "a2ui",
+    "bloks-widget",
+    "protobuf",
+    "commonjs",
+    "revinza",
+    "voip",
+    "newsletter",
+    "report-flow",
+    "scheduled-messages"
+  ],
+  "homepage": "https://github.com/whiskeysockets/baileys",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zeusinvertos/baileys.git"
+  },
+  "license": "MIT",
+  "author": "Revinza",
+  "type": "commonjs",
+  "main": "./lib/cjs/index.js",
+  "files": [
+    "lib/",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "LICENSE",
+    "NOTICE.md",
+    "package.json"
+  ],
+  "dependencies": {
+    "@adiwajshing/keyed-db": "^0.2.4",
+    "@cacheable/node-cache": "^1.4.0",
+    "@hapi/boom": "^10.0.1",
+    "@hapi/hoek": "^11.0.7",
+    "async-mutex": "^0.5.0",
+    "libsignal": "git+https://github.com/whiskeysockets/libsignal-node.git",
+    "link-preview-js": "^3.0.0",
+    "long": "^5.3.2",
+    "lru-cache": "^11.1.0",
+    "music-metadata": "^11.12.3",
+    "p-queue": "^9.0.0",
+    "pino": "^9.6.0",
+    "protobufjs": "^8.8.1",
+    "whatsapp-rust-bridge": "0.5.5",
+    "ws": "^8.18.0"
+  },
+  "peerDependencies": {
+    "audio-decode": "^2.1.3 || ^3.0.0 || ^4.0.0",
+    "jimp": "^1.6.1",
+    "sharp": "*"
+  },
+  "peerDependenciesMeta": {
+    "audio-decode": {
+      "optional": true
+    },
+    "jimp": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    }
+  },
+  "optionalDependencies": {
+    "@roamhq/wrtc": "^0.10.0"
+  },
+  "overrides": {
+    "whatsapp-rust-bridge": "0.5.5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bugs": {
+    "url": "https://github.com/zeusinvertos/baileys/issues"
+  },
+  "exports": {
+    ".": {
+      "require": "./lib/cjs/index.js",
+      "default": "./lib/cjs/index.js"
+    },
+    "./WAProto": {
+      "require": "./lib/WAProto/index.cjs",
+      "default": "./lib/WAProto/index.cjs"
+    },
+    "./WAProto/index.cjs": "./lib/WAProto/index.cjs",
+    "./WAProto/*": "./lib/WAProto/*",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "contributors": [
+    "Revinza",
+    "zeusinvertos",
+    "WhiskeySockets/Baileys contributors"
+  ]
+}
