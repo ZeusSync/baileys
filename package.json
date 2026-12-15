@@ -18,10 +18,10 @@
     "report-flow",
     "scheduled-messages"
   ],
-  "homepage": "https://github.com/whiskeysockets/baileys",
+  "homepage": "https://github.com/ZeusSync/baileys",
   "repository": {
     "type": "git",
-    "url": "https://github.com/zeusinvertos/baileys.git"
+    "url": "https://github.com/ZeusSync/baileys.git"
   },
   "license": "MIT",
   "author": "Revinza",
@@ -82,7 +82,7 @@
     "node": ">=20.0.0"
   },
   "bugs": {
-    "url": "https://github.com/zeusinvertos/baileys/issues"
+    "url": "https://github.com/ZeusSync/baileys/issues"
   },
   "exports": {
     ".": {
