@@ -27,6 +27,9 @@
   "author": "Revinza",
   "type": "commonjs",
   "main": "./lib/cjs/index.js",
+  "scripts": {
+    "test": "node --test lib/cjs/Build/*.test.cjs"
+  },
   "files": [
     "lib/",
     "README.md",
