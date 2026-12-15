@@ -1,5 +1,5 @@
 {
-  "name": "@zeusync/baileys",
+  "name": "zeusync-baileys",
   "version": "0.0.6",
   "description": "WhatsApp Web API for Node.js with CommonJS support, WAProto access, and zeusinvertos wrapper features.",
   "keywords": [
