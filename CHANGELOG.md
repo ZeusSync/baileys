@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- AIRich `addTable`: sel tabel sekarang berupa string. Sebelumnya sel dikirim sebagai objek `{ text }`, sehingga WhatsApp menampilkan JSON mentah (`{"text":"Paket"}`) dan `AIRichResponseTableRow.items` (repeated string) menjadi kosong.
+- AIRich media (`addImage`, `addVideo`, `addReels`, `addProduct`, `addPost`, `addSource`, dll.): URL di luar CDN WhatsApp sekarang diunduh lalu diunggah ke server WhatsApp secara default. Sebelumnya URL luar diteruskan apa adanya dan WhatsApp menampilkan "tidak bisa memverifikasi keamanan media ini", atau video kosong. Gunakan `resolveUrl: false` untuk perilaku lama. URL `*.whatsapp.net` tetap diteruskan tanpa upload ulang.
+
 ## 0.1.0 — 2026-12-17
 
 ### Added
