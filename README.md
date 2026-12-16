@@ -61,6 +61,7 @@ ZeusInvertos Baileys is a community-maintained WhatsApp Web API package built on
 - [Support, Updates, and Community](#support-updates-and-community)
 - [Project Notes](#project-notes)
 - [Additional APIs](#additional-apis)
+- [Advanced Message API (v0.1.0)](#advanced-message-api-v010)
 
 ---
 
@@ -822,6 +823,8 @@ Pastikan object yang diberikan sesuai dengan tipe pesan dan schema WAProto yang 
 
 ## Semua Tipe Tombol dan Pesan Interaktif
 
+> **Baru di v0.1.0:** native flow dan carousel kini punya shorthand `interactive` / `carousel` di `sendMessage()` beserta validasi. Lihat [Advanced Message API](#advanced-message-api-v010). Contoh `rawMessage` di bawah tetap berlaku.
+>
 > **Penting:** `sendMessage()` tidak menyediakan shorthand khusus untuk seluruh jenis tombol WhatsApp. Untuk payload tombol/interaktif yang belum menjadi shorthand, gunakan `rawMessage` atau buat `proto.Message` lalu kirim dengan `relayMessage()`. Ini sengaja memberi akses ke schema WAProto tanpa mengarang API wrapper yang tidak tersedia.
 
 ### Peta tipe tombol
@@ -969,7 +972,7 @@ const nativeButtons = [
     buttonParamsJson: JSON.stringify({ display_text: 'Telepon', phone_number: '+6281234567890' })
   },
   {
-    name: 'copy_code',
+    name: 'cta_copy',
     buttonParamsJson: JSON.stringify({ display_text: 'Salin kode', copy_code: 'LEPZ-2026' })
   }
 ]
@@ -996,7 +999,7 @@ Nama aksi Native Flow yang sering dijumpai antara lain:
 | `quick_reply` | Balasan cepat | `display_text`, `id` |
 | `cta_url` | Membuka URL | `display_text`, `url`, `merchant_url` |
 | `cta_call` | Memulai panggilan telepon | `display_text`, `phone_number` |
-| `copy_code` | Menyalin kode | `display_text`, `copy_code` |
+| `cta_copy` | Menyalin kode | `display_text`, `copy_code` |
 | `single_select` | Membuka daftar pilihan | `title`, `sections`, `rows` |
 | `address_message` | Meminta/mengirim alur alamat | Parameter sesuai skema klien |
 | `send_location` | Meminta/mengirim lokasi | Parameter sesuai skema klien |
@@ -1853,7 +1856,7 @@ npm install @roamhq/wrtc@^0.10.0
 The package also exports the NIXCODE message builders from the main entry point. The original watermark and author attribution are retained.
 
 ```javascript
-const { Button, ButtonV2, Carousel, AIRich, Toolkit } = require('@zeusync/baileys')
+const { Button, ButtonV2, Carousel, AIRich, Toolkit } = require('zeusync-baileys')
 
 const buttons = new Button(conn)
   .setTitle('Menu')
@@ -1870,3 +1873,95 @@ await rich.send(jid)
 ```
 
 `Button` and `ButtonV2` build button messages; `Carousel` builds interactive cards; `AIRich` builds rich responses including text, code, tables, media, products, posts, widgets, sources, and follow-up suggestions. `Toolkit` exposes media, MP4, promise, and inline-entity helpers. Video preview extraction requires the `ffmpeg` executable on `PATH`. Image resizing uses the optional `sharp` or `jimp` peer dependency. WhatsApp server and client-version support for interactive payloads can vary.
+
+## Advanced Message API (v0.1.0)
+
+Lapisan baru yang modular di `lib/cjs/Utils/advanced/` (validator → builder → serializer → sender). Semua fitur memakai jalur `sock.sendMessage` yang sudah ada, jadi `quoted`, `mediaCache`, node relay `biz/native_flow`, dan event `messages.upsert` tetap bekerja seperti sebelumnya. Dokumentasi lengkap: [`docs/ADVANCED_API.md`](docs/ADVANCED_API.md). Type definitions: `zeusync-baileys/advanced`.
+
+### AIRich dengan tombol
+
+```javascript
+const { AIRich } = require('zeusync-baileys')
+
+const ai = new AIRich(conn)
+ai.addText('Halo, selamat datang!')
+ai.addImage('https://example.com/image.jpg')
+ai.addTable([
+  ['Paket', 'Harga'],
+  ['1GB', '1500'],
+  ['2GB', '2500']
+])
+ai.addButton({ id: 'menu', text: 'Buka Menu' })
+await ai.send(m.chat)
+
+// saat user mengetuk tombol, teks tombol dikirim sebagai pesan biasa
+conn.ev.on('messages.upsert', ({ messages }) => {
+  const id = ai.resolveButton(messages[0]) // -> 'menu'
+})
+```
+
+Protokol rich response tidak punya primitive tombol yang membawa `id`, jadi `addButton` dirender sebagai *follow-up suggestion pill*. `id` disimpan di builder dan dipetakan kembali lewat `resolveButton()`. Untuk tombol yang membawa `id` di protokol, gunakan `interactive`.
+
+### Interactive (native flow) dan carousel
+
+```javascript
+await sock.sendMessage(jid, {
+  interactive: {
+    title: 'Toko Data',
+    body: 'Pilih paket',
+    footer: 'ZeusSync',
+    image: { url: 'https://example.com/banner.jpg' }, // opsional: image | video | document | location
+    buttons: [
+      { id: 'menu', text: 'Buka Menu' },                            // quick_reply
+      { type: 'url', text: 'Website', url: 'https://example.com' }, // cta_url
+      { type: 'call', text: 'CS', phone: '+6281234567890' },        // cta_call
+      { type: 'copy', text: 'Salin kode', code: 'PROMO26' },        // cta_copy
+      { type: 'list', title: 'Paket', sections: [{ title: 'Data', rows: [{ id: '1gb', title: '1GB', description: 'Rp1.500' }] }] },
+      { name: 'nama_native_flow_lain', params: { /* ... */ } }      // raw
+    ]
+  }
+})
+
+const { InteractiveBuilder, CarouselBuilder } = require('zeusync-baileys')
+await new CarouselBuilder(sock)
+  .setBody('Katalog')
+  .addCard(new InteractiveBuilder().setTitle('1GB').setBody('Rp1.500').setImage({ url: 'https://example.com/1.jpg' }).addReply('Beli', 'buy-1gb'))
+  .addCard({ title: '2GB', body: 'Rp2.500', image: { url: 'https://example.com/2.jpg' }, buttons: [{ id: 'buy-2gb', text: 'Beli' }] })
+  .send(jid)
+```
+
+### Membaca respons tombol
+
+```javascript
+const off = sock.onButtonResponse((res, msg) => {
+  // res: { type: 'buttons'|'template'|'list'|'native_flow', id, text, name?, params? }
+  if (res.id === 'menu') sock.sendMessage(msg.key.remoteJid, { text: 'Menu dibuka' })
+})
+off() // berhenti mendengarkan
+```
+
+### Reaction, edit, context, event, koneksi
+
+```javascript
+await sock.react(msg.key, '🔥')
+await sock.unreact(msg.key)
+await sock.editMessage(sent.key, 'teks yang sudah diedit')
+
+const { makeContextInfo } = require('zeusync-baileys')
+await sock.sendMessage(jid, {
+  text: 'Info terbaru',
+  contextInfo: makeContextInfo({
+    mentions: ['628xxx@s.whatsapp.net'],
+    newsletter: { jid: '120363xxx@newsletter', name: 'Channel Saya' }, // "diteruskan dari saluran"
+    externalAdReply: { title: 'Promo', body: 'Klik', sourceUrl: 'https://example.com', mediaType: 'image', thumbnailUrl: 'https://example.com/t.jpg' }
+  })
+})
+
+await sock.waitForOpen(30_000)                      // resolve saat connection === 'open'
+sock.connectionState                                // 'connecting' | 'open' | 'close'
+const upsert = await sock.waitForEvent('messages.upsert', u => u.type === 'notify', { timeoutMs: 10_000 })
+const unsubscribe = sock.onEvent('call', calls => {})
+```
+
+Semua validasi melempar `AdvancedMessageError` dengan `code` (mis. `INVALID_URL`, `DUPLICATE_ID`, `MISSING_MEDIA`, `TOO_MANY`) dan `path` (mis. `interactive.buttons[2].phone`).
+

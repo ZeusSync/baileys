@@ -1,6 +1,6 @@
 {
   "name": "zeusync-baileys",
-  "version": "0.0.6",
+  "version": "0.1.0",
   "description": "WhatsApp Web API for Node.js with CommonJS support, WAProto access, and zeusinvertos wrapper features.",
   "keywords": [
     "whatsapp",
@@ -16,7 +16,10 @@
     "voip",
     "newsletter",
     "report-flow",
-    "scheduled-messages"
+    "scheduled-messages",
+    "interactive-message",
+    "carousel",
+    "ai-rich"
   ],
   "homepage": "https://github.com/ZeusSync/baileys",
   "repository": {
@@ -32,6 +35,7 @@
   },
   "files": [
     "lib/",
+    "docs/",
     "README.md",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
@@ -88,6 +92,11 @@
     ".": {
       "require": "./lib/cjs/index.js",
       "default": "./lib/cjs/index.js"
+    },
+    "./advanced": {
+      "types": "./lib/cjs/Utils/advanced/index.d.ts",
+      "require": "./lib/cjs/Utils/advanced/index.js",
+      "default": "./lib/cjs/Utils/advanced/index.js"
     },
     "./WAProto": {
       "require": "./lib/WAProto/index.cjs",
