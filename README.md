@@ -8,10 +8,11 @@
 </p>
 
 <p align="center">
-  <img alt="Node.js >= 20" src="https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black">
   <img alt="Version 0.0.6" src="https://img.shields.io/badge/version-0.0.6-blue">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
 </p>
+
 
 `@zeusinvertos/baileys` adalah modifikasi Baileys berbasis WhiskeySockets/Baileys `7.0.0-rc14`. Paket ini mempertahankan API utama Baileys, menyediakan output CommonJS, serta menyertakan WAProto yang dapat digunakan dari kedua sistem module.
 
