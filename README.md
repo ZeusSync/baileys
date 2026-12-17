@@ -210,7 +210,7 @@ Thumbnail otomatis diunduh, di-resize `300×300`, lalu dikonversi ke JPEG menggu
 ```javascript
 await sock.sendMessage(jid, {
   buttonLocation: {
-    caption: 'ZeusInvertos',
+    text: 'ZeusInvertos',
     footer: 'ZeusInvertos',
     title: 'ZeusInvertos',
     address: 'ZeusInvertos',
@@ -373,7 +373,7 @@ await sock.sendMessage(jid, {
 ```javascript
 await sock.sendMessage(jid, {
   buttonLocation: {
-    caption: 'Pilih lokasi',
+    text: 'Pilih lokasi',
     footer: 'ZeusInvertos',
     title: 'Lokasi',
     address: 'Alamat lokasi',
@@ -401,7 +401,7 @@ await sock.sendMessage(jid, {
 
 #### Ketentuan `buttonLocation`
 
-- `caption` wajib; dipakai sebagai teks utama.
+- `text` wajib; dipakai sebagai teks utama.
 - `thumbnail` wajib dan dapat berupa URL, `Buffer`, atau `Uint8Array`.
 - URL diunduh menggunakan `fetch` bawaan Node.js.
 - Thumbnail diproses dengan `jimp@1.6.1`, di-resize ke `300 × 300`, lalu dikodekan menjadi JPEG `Buffer` untuk field protobuf `jpegThumbnail`.
@@ -753,7 +753,6 @@ Socket mewarisi API utama Baileys dan menambahkan kelompok method untuk pesan, g
 | Kelompok | Method | Keterangan |
 | :--- | :--- | :--- |
 | **Pesan** | `sendMessage(jid, content, options)` | Generate dan kirim pesan biasa ke chat pribadi atau grup. |
-| **RVO / View-Once** | `sock.rvo(jid, message, options)` | Buka / kirim ulang pesan sekali lihat (view-once) atau pesan yang didukung. |
 | **Status** | `sendStatus(message, options)` | Relay status broadcast ke daftar penerima. |
 | **Status** | `sendPrivateStatus(message, options)` | Relay private status dengan target include/exclude. |
 | **Status grup** | `sendGroupStatus(jid, message, options)` | Kirim status ke grup memakai `groupStatusMessageV2`. |
@@ -1150,7 +1149,6 @@ Pesan dapat terbungkus `ephemeralMessage`, `viewOnceMessage`, `documentWithCapti
 | Kebutuhan | Jalur yang digunakan |
 | :--- | :--- |
 | Text/media/lokasi/poll/event standar | `sock.sendMessage(jid, content)` |
-| Buka / kirim ulang pesan sekali lihat (RVO) | `sock.rvo(jid, message, options)` |
 | Button location sederhana | `sock.sendMessage(jid, { buttonLocation: ... })` |
 | Buttons/list/template/interaktif custom | `sock.sendMessage(jid, { rawMessage: proto.Message.fromObject(...) })` |
 | Payload protobuf yang sudah dibangun | `sock.relayMessage(jid, message, options)` |
@@ -1789,14 +1787,6 @@ Please include the package version, Node.js version, a minimal reproduction, and
 
 ## Additional APIs
 
-### View-Once / RVO (`sock.rvo`)
-
-Gunakan `sock.rvo(jid, message, options)` untuk membuka dan mengirim ulang pesan sekali lihat (view-once — seperti foto atau video sekali lihat) maupun tipe pesan lain yang didukung helper RVO:
-
-```javascript
-await sock.rvo(m.chat, m, { quoted: m })
-```
-
 ### Report flow
 
 ```javascript
@@ -1880,34 +1870,3 @@ await rich.send(jid)
 ```
 
 `Button` and `ButtonV2` build button messages; `Carousel` builds interactive cards; `AIRich` builds rich responses including text, code, tables, media, products, posts, widgets, sources, and follow-up suggestions. `Toolkit` exposes media, MP4, promise, and inline-entity helpers. Video preview extraction requires the `ffmpeg` executable on `PATH`. Image resizing uses the optional `sharp` or `jimp` peer dependency. WhatsApp server and client-version support for interactive payloads can vary.
-
-```javascript
-await sock.sendMessage(jid, {
-  buttonLocation: {
-    caption: 'ZeusInvertos',
-    footer: 'ZeusInvertos',
-    title: 'ZeusInvertos',
-    address: 'ZeusInvertos',
-    thumbnail: 'https://files.catbox.moe/ioqml6.jpg',
-    buttons: [
-      {
-        id: 'native_list',
-        text: 'Pilih lokasi',
-        type: 'single_select',
-        params: {
-          title: 'Pilih lokasi',
-          sections: [
-            {
-              title: 'Daftar lokasi',
-              rows: [
-                { title: 'Lokasi 1', description: 'Contoh lokasi', id: 'lokasi_1' }
-              ]
-            }
-          ]
-        }
-      },
-      { id: 'info_lokasi', text: 'Info lokasi' }
-    ]
-  }
-})
-```
