@@ -4,6 +4,10 @@
 </p>
 
 <p align="center">
+  <img src="https://pixhost.top/uploads/rapSzuHy9OKZq8eRwx9U3hvfslkQJuoNA7bccA2B.jpg" alt="ZeusInvertos Baileys Thumbnail" width="100%" style="max-width: 800px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px;" />
+</p>
+
+<p align="center">
   <img alt="Node.js >= 20" src="https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white">
   <img alt="Version 0.0.6" src="https://img.shields.io/badge/version-0.0.6-blue">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
