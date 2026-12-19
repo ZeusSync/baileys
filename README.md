@@ -1830,12 +1830,12 @@ The package exports `encodeScheduledMessage`, `decodeScheduledMessage`, `buildSc
 
 ### VoIP
 
-ZeusInvertos provides the `createZeusInvertosVoIP` wrapper for the bundled VoIP engine. It uses the WhatsApp socket that is already connected; it does not create a second login session.
+ZeusInvertos provides the `createVoIP` wrapper for the bundled VoIP engine. It uses the WhatsApp socket that is already connected; it does not create a second login session.
 
 ```javascript
-const { createZeusInvertosVoIP } = require('@zeusinvertos/baileys')
+const { createVoIP } = require('zeusync-baileys')
 
-const voip = await createZeusInvertosVoIP(conn)
+const voip = await createVoIP(conn)
 
 const call = await voip.call('628123456789@s.whatsapp.net', {
   video: false,
