@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — 2026-12-19
+
+### Changed
+- Export VoIP diganti nama: `createLevviVoIP` menjadi `createVoIP`. Nama lama tetap tersedia sebagai alias. README bagian VoIP diselaraskan (`createVoIP` dari `zeusync-baileys`).
+
 ## 0.1.1 — 2026-12-19
 
 ### Changed

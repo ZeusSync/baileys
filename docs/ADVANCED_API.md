@@ -1,6 +1,6 @@
 # Advanced Message API
 
-Versi: `zeusync-baileys@0.1.1`. Semua export tersedia dari entry utama (`require('zeusync-baileys')`) dan dari subpath bertipe `require('zeusync-baileys/advanced')` (`lib/cjs/Utils/advanced/index.d.ts`).
+Versi: `zeusync-baileys@0.1.2`. Semua export tersedia dari entry utama (`require('zeusync-baileys')`) dan dari subpath bertipe `require('zeusync-baileys/advanced')` (`lib/cjs/Utils/advanced/index.d.ts`).
 
 ## Arsitektur
 
