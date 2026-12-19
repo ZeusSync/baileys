@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 — 2026-12-19
+
+### Changed
+- Nama file di `lib/cjs/Build/` tidak lagi memakai akhiran `.test`: `advanced.cjs`, `audit-regressions.cjs`, `message-builder.cjs`, `advanced-types.ts`. Script `npm test` dan `tsconfig.json` disesuaikan; isi dan perilaku tidak berubah.
+
+## 0.1.0 (lanjutan)
 
 ### Fixed
 - View-once (dan media terbungkus lain seperti ephemeral) yang dikirim tidak pernah sampai dan tidak menerima ACK: `getMediaType` hanya memeriksa field top-level, sehingga node `<enc>` terkirim tanpa atribut `mediatype` dan WhatsApp membuangnya diam-diam. Sekarang pesan dinormalisasi (unwrap) dulu sebelum tipe media ditentukan. Terverifikasi live: foto sekali lihat terkirim, mendapat ACK, dan tampil sekali-lihat di penerima.

@@ -9,7 +9,7 @@
 
 <p align="center">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black">
-  <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-blue">
+  <img alt="Version 0.1.1" src="https://img.shields.io/badge/version-0.1.1-blue">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
 </p>
 
