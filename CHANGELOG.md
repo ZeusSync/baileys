@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- View-once (dan media terbungkus lain seperti ephemeral) yang dikirim tidak pernah sampai dan tidak menerima ACK: `getMediaType` hanya memeriksa field top-level, sehingga node `<enc>` terkirim tanpa atribut `mediatype` dan WhatsApp membuangnya diam-diam. Sekarang pesan dinormalisasi (unwrap) dulu sebelum tipe media ditentukan. Terverifikasi live: foto sekali lihat terkirim, mendapat ACK, dan tampil sekali-lihat di penerima.
 - AIRich `addTable`: sel tabel sekarang berupa string. Sebelumnya sel dikirim sebagai objek `{ text }`, sehingga WhatsApp menampilkan JSON mentah (`{"text":"Paket"}`) dan `AIRichResponseTableRow.items` (repeated string) menjadi kosong.
 - AIRich media (`addImage`, `Toolkit.resolveMedia`, dll.): URL eksternal diteruskan apa adanya secara default (perilaku lama). Mengunduh lalu mengunggah ulang ke CDN WhatsApp bersifat opt-in lewat `resolveUrl: true`, karena unduhan server-side atas URL dari input user adalah permukaan SSRF/DoS. Jalur opt-in itu dijaga timeout, batas ukuran, dan pemblokiran host privat/internal (termasuk setelah redirect), dan kegagalannya melempar error. URL `*.whatsapp.net` tetap diteruskan tanpa upload ulang.
 - Builder modern (`question`, `comment`, `eventInvite`, dll.) yang digabung field pendamping (`edit`, `viewOnce`, `mentions`, `contextInfo`, builder lain) sekarang melempar error eksplisit; sebelumnya field itu hilang diam-diam sehingga misalnya edit berubah jadi kirim pesan baru.
