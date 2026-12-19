@@ -196,6 +196,7 @@ export interface InteractiveResponse {
 export declare function parseInteractiveResponse(message: any): InteractiveResponse | null;
 export declare function unwrapMessage(message: any): any;
 
+/** timeoutMs defaults to 60000; 0 or Infinity waits without a timeout; negative/NaN throws. */
 export interface WaitForEventOptions { timeoutMs?: number; signal?: AbortSignal }
 interface EventEmitterLike { on(event: string, listener: (...args: any[]) => void): any; off(event: string, listener: (...args: any[]) => void): any }
 

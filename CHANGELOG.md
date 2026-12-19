@@ -4,7 +4,12 @@
 
 ### Fixed
 - AIRich `addTable`: sel tabel sekarang berupa string. Sebelumnya sel dikirim sebagai objek `{ text }`, sehingga WhatsApp menampilkan JSON mentah (`{"text":"Paket"}`) dan `AIRichResponseTableRow.items` (repeated string) menjadi kosong.
-- AIRich media (`addImage`, `addVideo`, `addReels`, `addProduct`, `addPost`, `addSource`, dll.): URL di luar CDN WhatsApp sekarang diunduh lalu diunggah ke server WhatsApp secara default. Sebelumnya URL luar diteruskan apa adanya dan WhatsApp menampilkan "tidak bisa memverifikasi keamanan media ini", atau video kosong. Gunakan `resolveUrl: false` untuk perilaku lama. URL `*.whatsapp.net` tetap diteruskan tanpa upload ulang.
+- AIRich media (`addImage`, `Toolkit.resolveMedia`, dll.): URL eksternal diteruskan apa adanya secara default (perilaku lama). Mengunduh lalu mengunggah ulang ke CDN WhatsApp bersifat opt-in lewat `resolveUrl: true`, karena unduhan server-side atas URL dari input user adalah permukaan SSRF/DoS. Jalur opt-in itu dijaga timeout, batas ukuran, dan pemblokiran host privat/internal (termasuk setelah redirect), dan kegagalannya melempar error. URL `*.whatsapp.net` tetap diteruskan tanpa upload ulang.
+- Builder modern (`question`, `comment`, `eventInvite`, dll.) yang digabung field pendamping (`edit`, `viewOnce`, `mentions`, `contextInfo`, builder lain) sekarang melempar error eksplisit; sebelumnya field itu hilang diam-diam sehingga misalnya edit berubah jadi kirim pesan baru.
+- `interactive` wajib punya minimal 1 tombol; `id` tombol wajib unik lintas jenis (reply, row list, reminder, copy, address, raw); `messageParams` string divalidasi sebagai JSON objek.
+- `backgroundColor: 0` sekarang sampai ke payload, dan nilai warna numerik/hex divalidasi (integer ARGB / hex 1–8 digit).
+- `{ raw: true, conversation, mentions }` tidak lagi crash; percakapan dipromosikan ke `extendedTextMessage` agar `contextInfo` bisa ditempel.
+- `attachAdvancedSocketApi` idempotent, `waitForEvent` menolak `timeoutMs` negatif/`NaN` (`0`/`Infinity` = tanpa timeout), dan berbagai validasi tepi lain (mediaType, duplikat tombol AIRich satu batch, `mediaOptions`, header lokasi/media siap pakai).
 
 ## 0.1.0 — 2026-12-17
 

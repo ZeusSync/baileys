@@ -31,7 +31,8 @@
   "type": "commonjs",
   "main": "./lib/cjs/index.js",
   "scripts": {
-    "test": "node --test lib/cjs/Build/*.test.cjs"
+    "test": "node --test lib/cjs/Build/*.test.cjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "files": [
     "lib/",
@@ -113,5 +114,9 @@
     "Revinza",
     "zeusinvertos",
     "WhiskeySockets/Baileys contributors"
-  ]
+  ],
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
 }

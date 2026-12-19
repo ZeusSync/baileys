@@ -4,10 +4,15 @@
 </p>
 
 <p align="center">
-  <img alt="Node.js >= 20" src="https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white">
-  <img alt="Version 0.0.6" src="https://img.shields.io/badge/version-0.0.6-blue">
+  <img src="https://pixhost.top/uploads/rapSzuHy9OKZq8eRwx9U3hvfslkQJuoNA7bccA2B.jpg" alt="ZeusInvertos Baileys Thumbnail" width="100%" style="max-width: 800px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px;" />
+</p>
+
+<p align="center">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black">
+  <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-blue">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
 </p>
+
 
 `@zeusinvertos/baileys` adalah modifikasi Baileys berbasis WhiskeySockets/Baileys `7.0.0-rc14`. Paket ini mempertahankan API utama Baileys, menyediakan output CommonJS, serta menyertakan WAProto yang dapat digunakan dari kedua sistem module.
 
@@ -211,7 +216,7 @@ Thumbnail otomatis diunduh, di-resize `300×300`, lalu dikonversi ke JPEG menggu
 ```javascript
 await sock.sendMessage(jid, {
   buttonLocation: {
-    text: 'ZeusInvertos',
+    caption: 'ZeusInvertos',
     footer: 'ZeusInvertos',
     title: 'ZeusInvertos',
     address: 'ZeusInvertos',
@@ -374,7 +379,7 @@ await sock.sendMessage(jid, {
 ```javascript
 await sock.sendMessage(jid, {
   buttonLocation: {
-    text: 'Pilih lokasi',
+    caption: 'Pilih lokasi',
     footer: 'ZeusInvertos',
     title: 'Lokasi',
     address: 'Alamat lokasi',
@@ -402,7 +407,7 @@ await sock.sendMessage(jid, {
 
 #### Ketentuan `buttonLocation`
 
-- `text` wajib; dipakai sebagai teks utama.
+- `caption` wajib; dipakai sebagai teks utama.
 - `thumbnail` wajib dan dapat berupa URL, `Buffer`, atau `Uint8Array`.
 - URL diunduh menggunakan `fetch` bawaan Node.js.
 - Thumbnail diproses dengan `jimp@1.6.1`, di-resize ke `300 × 300`, lalu dikodekan menjadi JPEG `Buffer` untuk field protobuf `jpegThumbnail`.
@@ -754,6 +759,7 @@ Socket mewarisi API utama Baileys dan menambahkan kelompok method untuk pesan, g
 | Kelompok | Method | Keterangan |
 | :--- | :--- | :--- |
 | **Pesan** | `sendMessage(jid, content, options)` | Generate dan kirim pesan biasa ke chat pribadi atau grup. |
+| **RVO / View-Once** | `sock.rvo(jid, message, options)` | Buka / kirim ulang pesan sekali lihat (view-once) atau pesan yang didukung. |
 | **Status** | `sendStatus(message, options)` | Relay status broadcast ke daftar penerima. |
 | **Status** | `sendPrivateStatus(message, options)` | Relay private status dengan target include/exclude. |
 | **Status grup** | `sendGroupStatus(jid, message, options)` | Kirim status ke grup memakai `groupStatusMessageV2`. |
@@ -1152,6 +1158,7 @@ Pesan dapat terbungkus `ephemeralMessage`, `viewOnceMessage`, `documentWithCapti
 | Kebutuhan | Jalur yang digunakan |
 | :--- | :--- |
 | Text/media/lokasi/poll/event standar | `sock.sendMessage(jid, content)` |
+| Buka / kirim ulang pesan sekali lihat (RVO) | `sock.rvo(jid, message, options)` |
 | Button location sederhana | `sock.sendMessage(jid, { buttonLocation: ... })` |
 | Buttons/list/template/interaktif custom | `sock.sendMessage(jid, { rawMessage: proto.Message.fromObject(...) })` |
 | Payload protobuf yang sudah dibangun | `sock.relayMessage(jid, message, options)` |
@@ -1790,6 +1797,14 @@ Please include the package version, Node.js version, a minimal reproduction, and
 
 ## Additional APIs
 
+### View-Once / RVO (`sock.rvo`)
+
+Gunakan `sock.rvo(jid, message, options)` untuk membuka dan mengirim ulang pesan sekali lihat (view-once — seperti foto atau video sekali lihat) maupun tipe pesan lain yang didukung helper RVO:
+
+```javascript
+await sock.rvo(m.chat, m, { quoted: m })
+```
+
 ### Report flow
 
 ```javascript
@@ -1900,7 +1915,9 @@ conn.ev.on('messages.upsert', ({ messages }) => {
 })
 ```
 
-Protokol rich response tidak punya primitive tombol yang membawa `id`, jadi `addButton` dirender sebagai *follow-up suggestion pill*. `id` disimpan di builder dan dipetakan kembali lewat `resolveButton()`. Untuk tombol yang membawa `id` di protokol, gunakan `interactive`.
+Protokol rich response tidak punya primitive tombol yang membawa `id`, jadi `addButton` dirender sebagai *follow-up suggestion pill*. `id` disimpan di builder dan dipetakan kembali lewat `resolveButton()`. Untuk tombol yang membawa `id` di protokol, gunakan `interactive`. Peta teks → `id` ini hanya hidup di memori instance builder: setelah proses restart (atau dengan builder baru) balasan lama tidak bisa lagi dipetakan, jadi simpan pasangan teks/`id`-nya sendiri bila perlu.
+
+Media AIRich dari URL eksternal (`addImage`, `Toolkit.resolveMedia`, dll.) diteruskan apa adanya secara default. Untuk mengunduh lalu mengunggah ulang ke CDN WhatsApp, aktifkan opt-in `resolveUrl: true` (mis. `ai.addImage(url, { resolveUrl: true })`): unduhan itu dijaga timeout, batas ukuran, dan pemblokiran host privat/internal (termasuk setelah redirect), dan kegagalannya melempar error, bukan hilang diam-diam. URL `*.whatsapp.net` tetap diteruskan tanpa upload ulang.
 
 ### Interactive (native flow) dan carousel
 

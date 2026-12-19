@@ -39,7 +39,7 @@ Serializer tidak pernah mengakses jaringan sendiri. Upload media didelegasikan k
 | `location` | `{ degreesLatitude, degreesLongitude, name?, address? }` | header lokasi |
 | `imageMessage` / `videoMessage` / `documentMessage` | objek proto yang sudah di-upload | dilewatkan apa adanya |
 | `fileName`, `mimetype`, `mediaOptions` | | opsi tambahan media |
-| `buttons` | `ButtonSpec[]` atau `NativeFlow` | lihat tabel tombol |
+| `buttons` | `ButtonSpec[]` atau `NativeFlow` | wajib minimal 1 tombol; lihat tabel tombol |
 | `messageParams` | objek / string JSON | `nativeFlowMessage.messageParamsJson` |
 | `contextInfo` | objek | digabung dengan `contextInfo` / `mentions` level atas |
 
@@ -61,7 +61,7 @@ Serializer tidak pernah mengakses jaringan sendiri. Upload media didelegasikan k
 | `{ type: 'reminder' \| 'cancelReminder', text, id }` | `cta_reminder` / `cta_cancel_reminder` | `display_text`, `id` |
 | `{ name, params }` | bebas | diteruskan apa adanya (objek atau string JSON) |
 
-Validasi yang diterapkan: URL hanya `http`/`https`, telepon 5–16 digit dengan `+` opsional, `id` quick reply unik, `id` row unik di seluruh list, dan parameter raw harus JSON yang valid. Nama tombol dan parameter mengikuti builder `Button` yang sudah ada. Tampilan di klien tetap bergantung pada versi WhatsApp dan jenis akun.
+Validasi yang diterapkan: URL hanya `http`/`https`, telepon 5–16 digit dengan `+` opsional, `interactive` wajib punya minimal 1 tombol, `id` unik di seluruh jenis tombol (quick reply, row list, reminder, copy, address, raw), dan parameter raw maupun `messageParams` harus JSON objek yang valid. Nama tombol dan parameter mengikuti builder `Button` yang sudah ada. Tampilan di klien tetap bergantung pada versi WhatsApp dan jenis akun.
 
 ## Builder
 
@@ -92,7 +92,9 @@ ai.buttons              // [{ id, text }, ...]
 ai.resolveButton(msg)   // id atau undefined; menerima string, proto.Message, atau WAMessage
 ```
 
-Rich response (`botForwardedMessage.richResponseMessage`) tidak punya primitive tombol yang membawa `id`. Karena itu `addButton` memakai primitive `GenAIFollowUpSuggestionPillPrimitive` yang sudah ada di `addSuggest`. Saat diketuk, klien mengirim teks tombol, lalu builder memetakan teks itu kembali ke `id`. Teks yang sama tidak boleh dipakai untuk dua `id` berbeda (`DuplicateIdError`).
+Rich response (`botForwardedMessage.richResponseMessage`) tidak punya primitive tombol yang membawa `id`. Karena itu `addButton` memakai primitive `GenAIFollowUpSuggestionPillPrimitive` yang sudah ada di `addSuggest`. Saat diketuk, klien mengirim teks tombol, lalu builder memetakan teks itu kembali ke `id`. Teks yang sama tidak boleh dipakai untuk dua `id` berbeda, termasuk di dalam satu batch array (`DuplicateIdError`). Peta teks → `id` hanya hidup di memori instance builder: setelah proses restart (atau dengan builder baru) balasan lama tidak bisa lagi dipetakan lewat `resolveButton()`, jadi simpan pasangan teks/`id`-nya sendiri bila perlu.
+
+Media AIRich dari URL eksternal diteruskan apa adanya secara default. Re-host ke CDN WhatsApp bersifat opt-in: `ai.addImage(url, { resolveUrl: true })` atau `Toolkit.resolveMedia(client, url, 'image', { resolveUrl: true })`. Unduhan opt-in itu dijaga timeout (default 30 detik), batas ukuran (default 100 MB), dan pemblokiran host privat/internal termasuk setelah redirect; kegagalannya melempar error berkode `FETCH_*`, bukan hilang diam-diam. Opsi `fetchTimeoutMs`, `fetchMaxBytes`, dan `allowPrivateHosts` tersedia untuk kasus khusus.
 
 ## Context
 
@@ -121,7 +123,7 @@ Ekstensi ini ditambahkan oleh `makeWASocket` dan tidak pernah menimpa member soc
 | `editMessage(key, content)` | `content` string atau objek, lalu dikirim dengan `{ ...content, edit: key }`. Menolak `fromMe: false` |
 | `sendInteractive(jid, spec)` / `sendCarousel(jid, spec)` | alias untuk content key baru |
 | `onEvent(name, handler)` | mengembalikan fungsi unsubscribe yang idempotent |
-| `waitForEvent(name, predicate?, { timeoutMs = 60000, signal })` | resolve dengan payload. Reject saat timeout (`TIMEOUT`), abort (`ABORTED`), atau koneksi ditutup (`CONNECTION_CLOSED`). Listener selalu dilepas |
+| `waitForEvent(name, predicate?, { timeoutMs = 60000, signal })` | resolve dengan payload. Reject saat timeout (`TIMEOUT`), abort (`ABORTED`), atau koneksi ditutup (`CONNECTION_CLOSED`). Listener selalu dilepas. `timeoutMs: 0` atau `Infinity` berarti tanpa timeout; nilai negatif/`NaN` ditolak |
 | `waitForOpen(timeoutMs)` | langsung resolve jika sudah `open` |
 | `connectionState` | `'connecting' \| 'open' \| 'close'`, diperbarui dari `connection.update` |
 | `onButtonResponse(handler)` | `messages.upsert` → `parseInteractiveResponse`. Error dari handler dicatat lewat logger, tidak memutus loop |
@@ -132,4 +134,4 @@ Ekstensi ini ditambahkan oleh `makeWASocket` dan tidak pernah menimpa member soc
 
 ## Pengujian
 
-`npm test` menjalankan `lib/cjs/Build/*.test.cjs`. Test advanced meng-encode dan men-decode setiap payload memakai schema WAProto asli, menjalankan upload media lewat `prepareWAMessageMedia` asli dengan uploader palsu, dan memeriksa bahwa listener event dibersihkan. Pengiriman sungguhan ke server WhatsApp tidak termasuk dalam test otomatis.
+`npm test` menjalankan `lib/cjs/Build/*.test.cjs` dan `npm run typecheck` memeriksa `index.d.ts` dengan `tsc --strict` (konfigurasi `tsconfig.json`). Test advanced meng-encode dan men-decode setiap payload memakai schema WAProto asli, menjalankan upload media lewat `prepareWAMessageMedia` asli dengan uploader palsu, dan memeriksa bahwa listener event dibersihkan. Pengiriman sungguhan ke server WhatsApp tidak termasuk dalam test otomatis.
