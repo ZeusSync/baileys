@@ -12,6 +12,6 @@
   },
   "include": [
     "lib/cjs/Utils/advanced/index.d.ts",
-    "lib/cjs/Build/advanced-types.test-d.ts"
+    "lib/cjs/Build/advanced-types.ts"
   ]
 }

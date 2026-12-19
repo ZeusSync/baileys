@@ -134,4 +134,4 @@ Ekstensi ini ditambahkan oleh `makeWASocket` dan tidak pernah menimpa member soc
 
 ## Pengujian
 
-`npm test` menjalankan `lib/cjs/Build/*.test.cjs` dan `npm run typecheck` memeriksa `index.d.ts` dengan `tsc --strict` (konfigurasi `tsconfig.json`). Test advanced meng-encode dan men-decode setiap payload memakai schema WAProto asli, menjalankan upload media lewat `prepareWAMessageMedia` asli dengan uploader palsu, dan memeriksa bahwa listener event dibersihkan. Pengiriman sungguhan ke server WhatsApp tidak termasuk dalam test otomatis.
+`npm test` menjalankan `lib/cjs/Build/*.cjs` dan `npm run typecheck` memeriksa `index.d.ts` dengan `tsc --strict` (konfigurasi `tsconfig.json`). Test advanced meng-encode dan men-decode setiap payload memakai schema WAProto asli, menjalankan upload media lewat `prepareWAMessageMedia` asli dengan uploader palsu, dan memeriksa bahwa listener event dibersihkan. Pengiriman sungguhan ke server WhatsApp tidak termasuk dalam test otomatis.

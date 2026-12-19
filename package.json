@@ -31,7 +31,7 @@
   "type": "commonjs",
   "main": "./lib/cjs/index.js",
   "scripts": {
-    "test": "node --test lib/cjs/Build/*.test.cjs",
+    "test": "node --test lib/cjs/Build/*.cjs",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "files": [
