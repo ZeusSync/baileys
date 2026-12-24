@@ -455,6 +455,20 @@ await sock.sendMessage(jid, {
 
 `selectableCount` menentukan berapa pilihan yang dapat dipilih. Poll menggunakan mekanisme secret/enkripsi yang ditangani generator jika tidak disediakan secara manual.
 
+#### Kuis channel (quiz)
+
+Tambahkan `correctAnswer` untuk mengubah poll menjadi kuis, misalnya untuk dikirim ke channel WhatsApp. Isi `correctAnswer` harus persis salah satu dari `values`. Kuis hanya bisa memilih satu jawaban, jadi `selectableCount` tidak perlu diisi (default `1`).
+
+```javascript
+await sock.sendMessage(channelJid, {
+  poll: {
+    name: 'Ibu kota Prancis?',
+    values: ['Lyon', 'Paris'],
+    correctAnswer: 'Paris'
+  }
+})
+```
+
 #### Image poll (poll dengan gambar)
 
 Gunakan wrapper `imagePoll` untuk mengirim poll bertipe `IMAGE`. Setiap gambar akan diunggah sebagai media poll dan dikaitkan ke pesan poll induk secara otomatis. Minimal dua opsi diperlukan.
@@ -479,6 +493,32 @@ await sock.sendMessage(jid, {
 ```
 
 `values[].image` menerima format media gambar Baileys (misalnya `{ url }`, `Buffer`, atau `Uint8Array`). `selectableCount` default ke `1`. `sendMessage` mengembalikan objek pesan poll induk; pesan gambar opsi dikirim sebagai pesan terkait.
+
+#### Chat theme (tema chat)
+
+Atur tema yang dilihat semua orang di grup atau chat pribadi dengan `chatTheme`. Isi minimal salah satu dari `colorScheme` atau `wallpaper`. Di grup yang hanya admin bisa edit info grup, pengirim harus admin.
+
+```javascript
+await sock.sendMessage(jid, {
+  chatTheme: {
+    colorScheme: 'Royal-Blue',
+    wallpaper: { type: 'solid', color: '#112233', doodle: true }
+  }
+})
+
+// hapus tema
+await sock.sendMessage(jid, { chatTheme: false })
+```
+
+Pilihan `wallpaper`: `{ type: 'default' }`, `{ type: 'solid', color: '#RRGGBB' }`, `{ type: 'stock', id: 'wallpaper_sunset_001' }`, `{ type: 'animated', id: 'aurora' }`, atau `{ type: 'custom', image: { url: 'https://example.com/wallpaper.jpg' } }`.
+
+Perubahan tema dari orang lain diterima lewat event `chat-theme.update`. `theme` bernilai `null` kalau tema dihapus.
+
+```javascript
+sock.ev.on('chat-theme.update', ({ id, author, timestamp, theme }) => {
+  console.log(id, author, new Date(timestamp), theme)
+})
+```
 
 ### 11. Event
 
