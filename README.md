@@ -1926,3 +1926,69 @@ await rich.send(jid)
 
 `Button` and `ButtonV2` build button messages; `Carousel` builds interactive cards; `AIRich` builds rich responses including text, code, tables, media, products, posts, widgets, sources, and follow-up suggestions. `Toolkit` exposes media, MP4, promise, and inline-entity helpers. Video preview extraction requires the `ffmpeg` executable on `PATH`. Image resizing uses the optional `sharp` or `jimp` peer dependency. WhatsApp server and client-version support for interactive payloads can vary.
 
+
+## Album, HD, Motion Photo, Stiker Audio, dan Payment
+
+Album banyak media dalam satu kiriman:
+
+```javascript
+await sock.sendMessage(jid, {
+  albumMessage: [
+    { image: { url: './foto-1.jpg' }, caption: 'satu' },
+    { video: { url: './video-1.mp4' } }
+  ],
+  caption: 'Albumku'
+})
+```
+
+Foto/video HD berpasangan, motion photo, dan stiker audio:
+
+```javascript
+await sock.sendHD(jid, { image: { url: './foto.jpg' }, caption: 'HD' })
+await sock.sendImgVid(jid, { image: { url: './foto.jpg' }, video: { url: './gerak.mp4' } })
+await sock.sendAudioSticker(jid, { sticker: { url: './stiker.webp' }, audio: { url: './suara.mp3' } })
+```
+
+Minta pembayaran (request payment). Nilai `amount` masuk apa adanya ke field `amount1000` proto:
+
+```javascript
+await sock.sendMessage(jid, {
+  requestPaymentMessage: { amount: 2500, currency: 'IDR', from: jid, note: 'Invoice' }
+})
+```
+
+## Newsletter / Channel Lanjutan
+
+Selain API dasar, tersedia API channel lanjutan, misalnya:
+
+```javascript
+const id = await sock.cekIDSaluran('https://whatsapp.com/channel/AbC123')
+await sock.newsletterMetadataDetailed('jid', id, { fetchPinnedMessages: true })
+await sock.newsletterPinMessages(id, [100, 200])
+await sock.newsletterPollVoters(id, 555, { limit: 50 })
+await sock.newsletterDirectorySearch('bola', { limit: 10 })
+await sock.newsletterUpdateReactions(id, 'BASIC') // ALL | BASIC | NONE | BLOCKLIST
+await sock.newsletterSubscribers(id, { count: 50 })
+```
+
+API lain: `newsletterSubscribed`, `newsletterUserSetting`, `newsletterUpdateUserSetting`, `newsletterFetchMessageUpdates`, `newsletterFetchMessagesByKey`, `newsletterQuestionResponses`, `newsletterQuestionResponseState`, `newsletterMyAddOns`, `newsletterStatusMyAddOns`, `newsletterAdminCapabilities`, `newsletterAdminInfo`, `newsletterEnforcements`, `newsletterReports`, `newsletterAppealReport`, `newsletterCanPostStatus`, `newsletterReactionSenders`, `newsletterUnpinMessages`, `newsletterLabelAiContent`, `newsletterLabelPaidPartnership`, `newsletterCreateAdminInvite`, `newsletterRevokeAdminInvite`, `newsletterAcceptAdminInvite`, `newsletterPendingAdminInvites`, `newsletterDirectoryList`, `newsletterDirectoryCategories`, `newsletterSendPollVote`, `newsletterInsights`, `newsletterFollowers`, `newsletterRecommended`, `newsletterSimilar`, `newsletterFetchAllSubscribe`, `newsletterMultipleFollow`.
+
+Catatan: sebagian query channel memakai MEX. Di identitas Android, balasan format Argo untuk query yang belum punya wire schema akan error jelas (`argo: no wire schema`); metadata channel dan daftar subscribed sudah punya schema.
+
+## Username, LID, dan Status Watcher
+
+```javascript
+const lid = await sock.getLIDForUsername('@rev.test')
+const username = await sock.getUsernameForLID('12345@lid')
+const { phoneNumber } = await sock.findUserId('62812@s.whatsapp.net')
+
+sock.ev.on('username-mapping.update', ({ lid, username }) => {})
+sock.ev.on('username.update', (notification) => {})
+
+await sock.markStatusSeen(message.key)
+await sock.statusReact(message, '🔥')
+const watcher = sock.enableAutoStatus({ view: true, react: true, emojis: ['💚', '🔥'] })
+// watcher.stop() untuk berhenti
+```
+
+Auto status juga bisa dinyalakan dari config koneksi: `makeWASocket({ autoStatus: { view: true } })`.
