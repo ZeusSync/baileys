@@ -2080,13 +2080,16 @@ await sock.newsletterMetadataDetailed('jid', id, { fetchPinnedMessages: true })
 await sock.newsletterPinMessages(id, [100, 200])
 await sock.newsletterPollVoters(id, 555, { limit: 50 })
 await sock.newsletterDirectorySearch('bola', { limit: 10 })
+await sock.newsletterSearch('bola', 20)
+await sock.newsletterFollowingList(null, 20)
+await sock.newsletterViewStats(id, 555)
 await sock.newsletterUpdateReactions(id, 'BASIC') // ALL | BASIC | NONE | BLOCKLIST
 await sock.newsletterSubscribers(id, { count: 50 })
 ```
 
 API lain: `newsletterSubscribed`, `newsletterUserSetting`, `newsletterUpdateUserSetting`, `newsletterFetchMessageUpdates`, `newsletterFetchMessagesByKey`, `newsletterQuestionResponses`, `newsletterQuestionResponseState`, `newsletterMyAddOns`, `newsletterStatusMyAddOns`, `newsletterAdminCapabilities`, `newsletterAdminInfo`, `newsletterEnforcements`, `newsletterReports`, `newsletterAppealReport`, `newsletterCanPostStatus`, `newsletterReactionSenders`, `newsletterUnpinMessages`, `newsletterLabelAiContent`, `newsletterLabelPaidPartnership`, `newsletterCreateAdminInvite`, `newsletterRevokeAdminInvite`, `newsletterAcceptAdminInvite`, `newsletterPendingAdminInvites`, `newsletterDirectoryList`, `newsletterDirectoryCategories`, `newsletterSendPollVote`, `newsletterInsights`, `newsletterFollowers`, `newsletterRecommended`, `newsletterSimilar`, `newsletterFetchAllSubscribe`, `newsletterMultipleFollow`.
 
-Catatan: sebagian query channel memakai MEX. Di identitas Android, balasan format Argo untuk query yang belum punya wire schema akan error jelas (`argo: no wire schema`); metadata channel dan daftar subscribed sudah punya schema.
+Catatan: sebagian query channel memakai MEX. Di identitas Android, balasan format Argo untuk query yang belum punya wire schema akan error jelas (`argo: no wire schema`); metadata channel dan daftar subscribed sudah punya schema. `newsletterSearch` dan `newsletterFollowingList` belum terverifikasi live dan belum punya Argo wire schema, jadi di identitas Android bisa error `argo: no wire schema`. `newsletterViewStats(id, serverId)` bukan MEX: ia mengirim iq `message_updates` untuk satu `server_id` dan mengembalikan node respons apa adanya.
 
 ## Username, LID, dan Status Watcher
 
