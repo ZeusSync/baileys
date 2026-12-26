@@ -47,6 +47,7 @@ ZeusInvertos Baileys is a community-maintained WhatsApp Web API package built on
 - [Instalasi](#instalasi)
 - [CommonJS dan ESM](#commonjs-dan-esm)
 - [Memulai Koneksi](#memulai-koneksi)
+- [Auth State SQLite dan Cek Status Ban](#auth-state-sqlite-dan-cek-status-ban)
 - [Mengirim Pesan](#mengirim-pesan)
 - [Status WhatsApp: Broadcast, Private, dan Grup](#status-whatsapp-broadcast-private-dan-grup)
 - [Referensi Lengkap Wrapper Pesan](#referensi-lengkap-wrapper-pesan)
@@ -179,6 +180,60 @@ startBot().catch(console.error)
 ```
 
 > **Keamanan Session:** Simpan session dengan aman. Jangan unggah folder session, file kredensial, atau private key ke repository publik.
+
+---
+
+## Auth State SQLite dan Cek Status Ban
+
+### `useSqliteAuthState`
+
+Alternatif `useMultiFileAuthState` yang menyimpan creds dan Signal keys di satu file SQLite. Hasilnya sama, `{ state, saveCreds }`, ditambah `close()` untuk menutup file database. Driver dicari berurutan tanpa dependensi tambahan: `node:sqlite` bawaan Node.js 22.5+, lalu `better-sqlite3`, lalu `sqlite3` bila terpasang di project kamu. Bila tidak ada satu pun, error dilempar dengan pesan yang jelas.
+
+```javascript
+const makeWASocket = require('@zeusinvertos/baileys').default
+const { useSqliteAuthState } = require('@zeusinvertos/baileys')
+
+async function startBot() {
+  // path file .db, atau folder (file auth.db dibuat di dalamnya)
+  const { state, saveCreds, close } = await useSqliteAuthState('./session.db')
+
+  const sock = makeWASocket({
+    auth: state,
+    printQRInTerminal: true
+  })
+
+  sock.ev.on('creds.update', saveCreds)
+  return { sock, close }
+}
+```
+
+Migrasi sesi lama `useMultiFileAuthState` (impor file `*.json` sekali, hanya bila database belum punya creds):
+
+```javascript
+const { state, saveCreds } = await useSqliteAuthState('./session.db', {
+  migrateFromFolder: './session'
+})
+```
+
+### `getBanDetails`
+
+Cek status ban sebuah nomor WhatsApp tanpa login/pairing. Nomor boleh format `+628xxxxxxxxx`, `628xxxxxxxxx`, `08xxxxxxxxx`, atau JID `628xxxxxxxxx@s.whatsapp.net`.
+
+```javascript
+const { getBanDetails } = require('@zeusinvertos/baileys')
+
+const hasil = await getBanDetails('628xxxxxxxxx')
+console.log(hasil.status) // 'aktif' | 'terbanned' | 'diblokir' | 'dibatasi_sementara' | 'error'
+console.log(hasil.isBanned)
+
+if (hasil.isBanned) {
+  console.log(hasil.banInfo.banType) // 'permanen' | 'sementara' | 'tidak diketahui'
+  console.log(hasil.banInfo.violationType)
+  console.log(hasil.banInfo.canAppeal)
+  console.log(hasil.banInfo.banDate)
+  console.log(hasil.banInfo.appealStatus)
+}
+```
 
 ---
 
@@ -1243,6 +1298,8 @@ Bagian ini merangkum kelompok fitur yang benar-benar ada pada source paket. API 
 - QR pairing dan pairing code.
 - Multi-device authentication dan penyimpanan kredensial.
 - `useMultiFileAuthState()` untuk penyimpanan kredensial multi-file.
+- `useSqliteAuthState()` untuk penyimpanan kredensial satu file SQLite.
+- `getBanDetails()` untuk cek status ban nomor tanpa login.
 - Penyimpanan key Signal, pre-key, signed pre-key, session, dan sender-key.
 - Reconnect, keep-alive, connection timeout, query timeout.
 - Device/browser identity dan companion registration.
