@@ -775,6 +775,61 @@ await sock.sendMessage(jid, {
 
 Struktur `product` mengikuti schema WAProto yang digunakan versi paket. Nilai contoh harus diganti dengan data katalog bisnis yang valid.
 
+Kartu produk interaktif, order, event, dan hasil polling juga bisa dikirim
+langsung dengan bentuk handler-nya. `thumbnail` produk diupload otomatis,
+`businessOwnerJid`/`sellerJid` default nomor bot sendiri, dan
+`priceAmount`/`totalAmount` adalah nilai manusia (dikalikan 1000 ke proto):
+
+```javascript
+await sock.sendMessage(jid, {
+  productMessage: {
+    title: 'Nama produk',
+    description: 'Deskripsi produk',
+    productId: 'PRODUCT_ID',
+    retailerId: 'SKU-001',
+    priceAmount: 25000,
+    currencyCode: 'IDR',
+    thumbnail: { url: 'https://example.com/produk.jpg' },
+    body: 'Informasi produk',
+    footer: 'Revinza',
+    buttons: [{
+      name: 'cta_url',
+      buttonParamsJson: JSON.stringify({ display_text: 'Beli', url: 'https://revinzabotz.eu.cc' })
+    }]
+  }
+})
+
+await sock.sendMessage(jid, {
+  orderMessage: {
+    orderTitle: 'Order Revinza',
+    message: '2 item',
+    itemCount: 2,
+    totalAmount: 50000,
+    totalCurrencyCode: 'IDR',
+    status: 'ACCEPTED'
+  }
+})
+
+await sock.sendMessage(jid, {
+  eventMessage: {
+    name: 'Meet',
+    description: 'Diskusi',
+    startTime: Date.now() + 3600000,
+    location: { degreesLatitude: -6.2, degreesLongitude: 106.8, name: 'Jakarta' }
+  }
+})
+
+await sock.sendMessage(jid, {
+  pollResultMessage: {
+    name: 'Pilih',
+    pollVotes: [
+      { optionName: 'A', optionVoteCount: 3 },
+      { optionName: 'B', optionVoteCount: 1 }
+    ]
+  }
+})
+```
+
 ### 21. Share / request phone number
 
 Bagikan nomor sendiri:
