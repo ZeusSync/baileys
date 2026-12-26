@@ -13,7 +13,6 @@
     "protobuf",
     "commonjs",
     "revinza",
-    "voip",
     "newsletter",
     "report-flow",
     "scheduled-messages"
@@ -71,9 +70,6 @@
     "sharp": {
       "optional": true
     }
-  },
-  "optionalDependencies": {
-    "@roamhq/wrtc": "^0.10.0"
   },
   "overrides": {
     "whatsapp-rust-bridge": "0.5.5"

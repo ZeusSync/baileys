@@ -1865,43 +1865,36 @@ The package exports `encodeScheduledMessage`, `decodeScheduledMessage`, `buildSc
 
 `conn.onWhatsAppUsername(...usernames)` resolves usernames and `conn.getUsernames(...jids)` fetches usernames through USync. Username validation helpers are also exported. Account username APIs are exposed as `getUsername`, `setUsername`, `removeUsername`, `checkUsernameAvailability`, `setUsernamePin`, and `removeUsernamePin`. These server-side mutations depend on current WhatsApp GraphQL query IDs and account eligibility.
 
-### VoIP
+### Calls
 
-zeusync-baileys provides the `createVoIP` wrapper for the bundled VoIP engine. It uses the WhatsApp socket that is already connected; it does not create a second login session.
+Like upstream WhiskeySockets/Baileys, this package does not place or answer
+calls. It reports incoming calls through the `call` event and can decline
+them or create call links:
 
 ```javascript
-const { createVoIP } = require('@zeusinvertos/baileys')
-
-const voip = await createVoIP(conn)
-
-const call = await voip.call('628123456789@s.whatsapp.net', {
-  video: false,
-  audio: 'https://example.com/audio.mp3',
-  duration: 300000,
-  autoEnd: false
+conn.ev.on('call', async (calls) => {
+  for (const call of calls) {
+    // call: { chatId, from, callerPn, isGroup, groupJid, id, date,
+    //         isVideo, status, offline, latencyMs }
+    // status: 'offer' | 'ringing' | 'preaccept' | 'transport' |
+    //         'relaylatency' | 'timeout' | 'reject' | 'accept' | 'terminate'
+    if (call.status === 'offer') {
+      await conn.rejectCall(call.id, call.from)
+    }
+  }
 })
+
+// Call link anyone can open to join a call ('audio' | 'video'):
+const { CALL_AUDIO_PREFIX, CALL_VIDEO_PREFIX } = require('zeusync-baileys')
+const token = await conn.createCallLink('video')
+const link = `${CALL_VIDEO_PREFIX}${token}`
 ```
 
-The wrapper accepts a phone number or a WhatsApp personal JID. Its public options are:
-
-- `audio`: audio source URL or supported local source.
-- `duration`: call duration in milliseconds.
-- `autoEnd`: end the call when the audio queue is empty.
-- `video`: enable video calling.
-- `playlist`: audio sources played in sequence.
-- `audioStartDelayMs`: delay before audio playback.
-- `idleGraceMs`: grace period after the audio queue becomes idle.
-- `videoSource`, `videoPlaylist`, and `screenShare`: video options.
-
-For group calls, use `voip.callGroup(groupJid, options)`. To join an incoming group call, use `voip.joinGroupCall(invite, options)`. These methods accept the same renamed `audio` and `duration` options.
-
-The previous `makeVoipClient` export remains available for compatibility and continues to use the original option names `audioSource`, `durationMs`, and `endWhenQueueEmpty`. The lower-level `VoipClient`, `ActiveCall`, `CallState`, `WasmEngine`, `RelayRtcTransport`, `SignalingBridge`, `AudioFeeder`, and `VideoFeeder` exports are also retained.
-
-VoIP is experimental and requires the runtime media/relay configuration. The native WebRTC runtime `@roamhq/wrtc` is an optional dependency (`^0.10.0`) and is installed automatically on supported platforms. If optional dependencies are disabled, install it manually with:
-
-```bash
-npm install @roamhq/wrtc@^0.10.0
-```
+`conn.setCallStanzaHandler(handler)` registers a handler that sees every
+`<call>` stanza before it is parsed and may take over its ack by returning
+`{ ack: 'handled' }`; returning `{ ack: 'baileys' }` or `undefined` keeps the
+generic ack. Pass `undefined` to remove the handler. The `call` event still
+fires for every stanza.
 
 ## Interactive Message Builders
 
