@@ -1510,6 +1510,10 @@ Struktur parameter `chatModify`, label, dan quick reply mengikuti tipe di `src/T
 | `updateReadReceiptsPrivacy(value)` | Privasi read receipts. |
 | `updateGroupsAddPrivacy(value)` | Siapa yang dapat menambahkan ke grup. |
 | `updateDefaultDisappearingMode(value)` | Durasi default pesan sementara. |
+| `getPrivacySettings(jid, features?)` | Mengambil pengaturan privasi user via MEX (`xwa2_fetch_wa_users`). |
+| `setPrivacySetting(feature, setting)` | Mengatur satu fitur privasi via MEX, mis. `setPrivacySetting('LAST_SEEN', 'CONTACTS')`. |
+| `updateTextStatus(text, emoji?)` | Mengubah text status (About) sendiri via MEX, emoji opsional. |
+| `getTextStatusList(jids, lastUpdateTime?)` | Mengambil text status (About) daftar JID via MEX. |
 
 Contoh presence:
 
@@ -1519,6 +1523,35 @@ await sock.sendPresenceUpdate('composing', jid)
 await sock.sendPresenceUpdate('recording', jid)
 await sock.sendPresenceUpdate('paused', jid)
 ```
+
+Contoh privacy dan text status via MEX:
+
+```javascript
+// Ambil pengaturan privasi user (features opsional untuk membatasi fitur)
+const privacy = await sock.getPrivacySettings('6281234567890@s.whatsapp.net')
+const lastSeen = await sock.getPrivacySettings('6281234567890@s.whatsapp.net', ['LAST_SEEN', 'ONLINE'])
+
+// Atur satu fitur privasi.
+// feature: 'LAST_SEEN' | 'ONLINE' | 'PROFILE_PHOTO' | 'STATUS' | 'READ_RECEIPTS'
+//          | 'GROUPS' | 'CALLS' | 'SCREENSHOT' | 'LIVE_LOCATION'
+// setting: 'ALL' | 'CONTACTS' | 'CONTACT_BLACKLIST' | 'NONE'
+await sock.setPrivacySetting('LAST_SEEN', 'CONTACTS')
+await sock.setPrivacySetting('PROFILE_PHOTO', 'ALL')
+
+// Text status (About) sendiri, emoji opsional
+await sock.updateTextStatus('Halo, ini About saya')
+await sock.updateTextStatus('Sibuk', '🔥')
+
+// Text status (About) beberapa user sekaligus
+const statuses = await sock.getTextStatusList([
+  '6281234567890@s.whatsapp.net',
+  '6289876543210@s.whatsapp.net'
+])
+```
+
+Keempat method di atas memakai MEX (`w:mex`) dan mengembalikan payload mentah
+dari server; method IQ lama seperti `fetchPrivacySettings()` dan
+`updateLastSeenPrivacy(value)` tetap tersedia dan tidak berubah.
 
 ### 8. WhatsApp Business dan katalog
 
