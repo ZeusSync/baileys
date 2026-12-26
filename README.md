@@ -360,6 +360,36 @@ await sock.sendMessage(jid, {
 
 Payload sticker sebaiknya berupa WebP yang sudah sesuai spesifikasi WhatsApp. Konversi gambar ke WebP bukan otomatis dijamin oleh wrapper ini.
 
+#### Sticker pack (`stickerPacks`)
+
+Kirim satu paket stiker sekaligus. Setiap stiker bisa berupa media mentah
+(Buffer, `{ url: './sticker.webp' }`, atau URL) atau objek
+`{ image, animated, emojis, accessibilityLabel, quality }`:
+
+```javascript
+await sock.sendMessage(jid, {
+  stickerPacks: {
+    name: 'Paket Revinza',
+    publisher: 'Revinza',
+    description: 'Paket stiker pertama',
+    stickers: [
+      { image: { url: './sticker1.webp' }, emojis: ['😀'] },
+      { image: { url: './sticker2.png' }, emojis: ['🔥'], accessibilityLabel: 'Api' },
+      { url: './sticker3.webp' }
+    ]
+    // trayIcon: { url: './tray.png' } // opsional, default dari stiker pertama
+  }
+})
+```
+
+Stiker yang sudah WebP langsung dipakai (metadata pack ditulis otomatis,
+tanpa package tambahan). Gambar lain (PNG/JPG/GIF) dikonversi ke WebP
+512x512 memakai package opsional `sharp` bila terpasang, atau binary
+`ffmpeg`; video menjadi stiker animasi lewat `ffmpeg`. Ikon tray dibuat
+dari stiker pertama (atau `trayIcon` bila diisi) sebagai PNG 96x96. Bila
+konversi dibutuhkan tetapi `sharp` dan `ffmpeg` sama-sama tidak ada,
+pengiriman gagal dengan error yang jelas.
+
 ### 7. Location
 
 ```javascript
